@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { canChildAccessOwnData, type ChildAccessInput, } from "../services/child-authorization.service.js";
+import {
+    canChildAccessOwnData,
+    type ChildAccessInput,
+} from "../services/child-authorization.service.js";
 
 const baseInput: ChildAccessInput = {
     isPlatformAdmin: false,
@@ -9,6 +12,11 @@ const baseInput: ChildAccessInput = {
     childUserId: "user-child-1",
     userClubId: "club-a",
     resourceClubId: "club-a",
+};
+
+const platformInput: ChildAccessInput = {
+    ...baseInput,
+    isPlatformAdmin: true,
 };
 
 test("allows a child to access their own data", () => {
@@ -48,25 +56,60 @@ test("denies cross-club access even when the child identity matches", () => {
     );
 });
 
-test("allows Platform Administrator access to another child's data", () => {
+test("Platform Administrator cannot bypass child ownership restrictions", () => {
     assert.equal(
         canChildAccessOwnData({
-            ...baseInput,
-            isPlatformAdmin: true,
+            ...platformInput,
             childUserId: "user-child-2",
         }),
-        true,
+        false,
     );
 });
 
-test("allows Platform Administrator access across clubs", () => {
+test("Platform Administrator cannot access child self-service records without a linked account", () => {
     assert.equal(
         canChildAccessOwnData({
-            ...baseInput,
-            isPlatformAdmin: true,
+            ...platformInput,
+            childUserId: null,
+        }),
+        false,
+    );
+});
+
+test("Platform Administrator cannot bypass club isolation when ownership matches", () => {
+    assert.equal(
+        canChildAccessOwnData({
+            ...platformInput,
+            resourceClubId: "club-b",
+        }),
+        false,
+    );
+});
+
+test("Platform Administrator cannot bypass club isolation and missing account restrictions", () => {
+    assert.equal(
+        canChildAccessOwnData({
+            ...platformInput,
             resourceClubId: "club-b",
             childUserId: null,
         }),
+        false,
+    );
+});
+
+test("Platform Administrator cannot impersonate child ownership", () => {
+    assert.equal(
+        canChildAccessOwnData({
+            ...platformInput,
+            authenticatedUserId: "platform-admin",
+        }),
+        false,
+    );
+});
+
+test("Platform Administrator flag does not invalidate otherwise matching ownership", () => {
+    assert.equal(
+        canChildAccessOwnData(platformInput),
         true,
     );
 });

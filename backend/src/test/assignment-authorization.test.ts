@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { canAccessAssignedResource, type AssignmentAccessInput,} from "../services/assignment-authorization.service.js";
+import {
+    canAccessAssignedResource,
+    type AssignmentAccessInput,
+} from "../services/assignment-authorization.service.js";
 
 const baseInput: AssignmentAccessInput = {
     isPlatformAdmin: false,
@@ -10,6 +13,11 @@ const baseInput: AssignmentAccessInput = {
     accessScope: "Own Class",
     assignedClassId: ["class-1"],
     assignedUnitIds: ["unit-1"],
+};
+
+const platformInput: AssignmentAccessInput = {
+    ...baseInput,
+    isPlatformAdmin: true,
 };
 
 test("Own Class allows an assigned class", () => {
@@ -131,14 +139,107 @@ test("denies access when no matching assignment exists", () => {
     );
 });
 
-test("Platform Administrator can access resources across clubs", () => {
+test("Platform Administrator cannot bypass club isolation", () => {
     assert.equal(
         canAccessAssignedResource({
-            ...baseInput,
-            isPlatformAdmin: true,
+            ...platformInput,
+            accessScope: "Full",
             resourceClubId: "club-b",
-            resourceClassId: "class-2",
+        }),
+        false,
+    );
+});
+
+test("Platform Administrator with Full scope can access the authorized club", () => {
+    assert.equal(
+        canAccessAssignedResource({
+            ...platformInput,
+            accessScope: "Full",
         }),
         true,
+    );
+});
+
+test("Platform Administrator with Own Class scope can access an assigned class", () => {
+    assert.equal(
+        canAccessAssignedResource({
+            ...platformInput,
+            resourceClassId: "class-1",
+        }),
+        true,
+    );
+});
+
+test("Platform Administrator cannot bypass Own Class restrictions", () => {
+    assert.equal(
+        canAccessAssignedResource({
+            ...platformInput,
+            resourceClassId: "class-2",
+        }),
+        false,
+    );
+});
+
+test("Platform Administrator with Own Unit scope can access an assigned unit", () => {
+    assert.equal(
+        canAccessAssignedResource({
+            ...platformInput,
+            accessScope: "Own Unit",
+            resourceUnitId: "unit-1",
+        }),
+        true,
+    );
+});
+
+test("Platform Administrator cannot bypass Own Unit restrictions", () => {
+    assert.equal(
+        canAccessAssignedResource({
+            ...platformInput,
+            accessScope: "Own Unit",
+            resourceUnitId: "unit-2",
+        }),
+        false,
+    );
+});
+
+test("Platform Administrator with Assigned Only scope can access directly assigned resources", () => {
+    assert.equal(
+        canAccessAssignedResource({
+            ...platformInput,
+            accessScope: "Assigned Only",
+            isDirectlyAssigned: true,
+        }),
+        true,
+    );
+});
+
+test("Platform Administrator cannot bypass direct assignment restrictions", () => {
+    assert.equal(
+        canAccessAssignedResource({
+            ...platformInput,
+            accessScope: "Assigned Only",
+            isDirectlyAssigned: false,
+        }),
+        false,
+    );
+});
+
+test("unsupported Limited scope is denied by default", () => {
+    assert.equal(
+        canAccessAssignedResource({
+            ...platformInput,
+            accessScope: "Limited" as AssignmentAccessInput["accessScope"],
+        }),
+        false,
+    );
+});
+
+test("UNASSIGNED scope is denied by default", () => {
+    assert.equal(
+        canAccessAssignedResource({
+            ...platformInput,
+            accessScope: "UNASSIGNED" as AssignmentAccessInput["accessScope"],
+        }),
+        false,
     );
 });

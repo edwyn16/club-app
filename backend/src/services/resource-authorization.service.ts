@@ -12,28 +12,28 @@ export type ResourceAccessInput = {
 };
 
 export const canAccessResource = (input: ResourceAccessInput,): boolean => {
-    const { context, resourceClubId, hasRequiredPermission, satisfiesResourceScope } = input;
-    
-    // Check if the user is a platform admin
-    if (context.isPlatformAdmin) {
-        return true;
-    }
+    const {
+        context,
+        resourceClubId,
+        hasRequiredPermission,
+        satisfiesResourceScope,
+    } = input;
 
-    // Check if the user belongs to the same club as the resource
-    if (context.clubId !== resourceClubId) {
-        return false;
-    }
-
-    // Check if the user has the required permission
+    // Deny access when the required permission is missing.
     if (!hasRequiredPermission) {
         return false;
     }
 
-    // Check if the resource satisfies the scope
+    // Verify that the resource belongs to the requested club.
+    if (context.clubId !== resourceClubId) {
+        return false;
+    }
+
+    // Enforce applicable resource scope restrictions.
     if (!satisfiesResourceScope) {
         return false;
     }
 
-    // If all checks pass, the user can access the resource
+    // Access is granted only when all authorization checks pass.
     return true;
 };

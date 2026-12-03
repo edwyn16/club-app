@@ -1,3 +1,4 @@
+
 [
     {
         "permissionCode": "PLATFORM_APPROVE_CLUB_REGISTRATION",
@@ -26,7 +27,7 @@
         "permissionCode": "CLUB_MANAGE_PROFILE",
         "action": "Manage club profile",
         "accessByRole": {
-            "Platform Admin": "Full",
+            "Platform Admin": "Limited",
             "Director": "Full",
             "Deputy Director": "Edit",
             "Clerk": "View"
@@ -36,7 +37,6 @@
         "permissionCode": "CLUB_MANAGE_STAFF_ROLES",
         "action": "Manage staff roles",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Limited"
         }
@@ -45,7 +45,6 @@
         "permissionCode": "CLUB_MANAGE_PERMISSIONS",
         "action": "Manage permissions",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full"
         }
     },
@@ -53,7 +52,6 @@
         "permissionCode": "MEMBERS_MANAGE_RECORDS",
         "action": "Manage member records",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Full",
             "Clerk": "Full",
@@ -72,7 +70,6 @@
         "permissionCode": "MEMBERS_MANAGE_FAMILIES",
         "action": "Manage family records",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Full",
             "Clerk": "Full",
@@ -99,7 +96,6 @@
         "permissionCode": "MEDICAL_VIEW_FULL_RECORDS",
         "action": "View full medical records",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Full",
             "Clerk": "Full",
@@ -111,7 +107,6 @@
         "permissionCode": "MEDICAL_VIEW_ALERTS",
         "action": "View medical alerts",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Full",
             "Clerk": "Full",
@@ -128,7 +123,6 @@
         "permissionCode": "MEDICAL_VIEW_ACTIVITY_RESTRICTIONS",
         "action": "View activity restrictions",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Full",
             "Clerk": "Full",
@@ -145,7 +139,6 @@
         "permissionCode": "MEDICAL_VIEW_EMERGENCY_CONTACTS",
         "action": "View emergency contacts",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Full",
             "Clerk": "Full",
@@ -162,7 +155,6 @@
         "permissionCode": "MEDICAL_EDIT_RECORDS_ALERTS",
         "action": "Edit medical records / alerts",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Edit",
             "Clerk": "Edit",
@@ -199,7 +191,6 @@
         "permissionCode": "CURRICULUM_APPROVE_REQUIREMENTS",
         "action": "Approve requirements",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Full",
             "Counselor": "Own Unit",
@@ -213,7 +204,6 @@
         "permissionCode": "CURRICULUM_OVERRIDE_APPROVALS",
         "action": "Override approvals",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Full"
         }
@@ -339,7 +329,6 @@
         "permissionCode": "FINANCE_MANAGE",
         "action": "Manage finances",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "View",
             "Deputy Director": "View",
             "Treasurer": "Full",
@@ -350,7 +339,6 @@
         "permissionCode": "FINANCE_RECORD_PAYMENTS",
         "action": "Record payments",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "View",
             "Deputy Director": "View",
             "Treasurer": "Full"
@@ -360,7 +348,6 @@
         "permissionCode": "FINANCE_EXPORT_REPORTS",
         "action": "Export financial reports",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "View",
             "Treasurer": "Full"
@@ -385,7 +372,6 @@
         "permissionCode": "MEDIA_MANAGE_CONSENT",
         "action": "Manage media consent records",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Full",
             "Clerk": "Full",
@@ -399,7 +385,6 @@
         "permissionCode": "SAFETY_MANAGE_INCIDENTS",
         "action": "Manage incidents / child protection cases",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Oversight",
             "Deputy Director": "Limited Delegated",
             "Clerk": "Records Support",
@@ -412,7 +397,6 @@
         "permissionCode": "SAFETY_MANAGE_BACKGROUND_CHECKS",
         "action": "Manage background checks",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "View",
             "Deputy Director": "View",
             "Clerk": "Records Support",
@@ -423,7 +407,7 @@
         "permissionCode": "SAFETY_MANAGE_GDPR_REQUESTS",
         "action": "Manage GDPR / AVG requests",
         "accessByRole": {
-            "Platform Admin": "Full",
+            "Platform Admin": "Limited",
             "Director": "Oversight",
             "Deputy Director": "Limited Delegated",
             "Clerk": "Records Support",
@@ -455,7 +439,6 @@
         "permissionCode": "COMMUNICATION_CHAT_MESSAGES",
         "action": "Chat / messages",
         "accessByRole": {
-            "Platform Admin": "Monitor",
             "Director": "Monitor",
             "Deputy Director": "Monitor",
             "Clerk": "Admin Comms",
@@ -490,7 +473,6 @@
         "permissionCode": "REPORTS_EXPORT_MEMBERSHIP",
         "action": "Export membership reports",
         "accessByRole": {
-            "Platform Admin": "Full",
             "Director": "Full",
             "Deputy Director": "Full",
             "Clerk": "Full",
@@ -531,7 +513,7 @@
         "permissionCode": "AUDIT_VIEW_LOGS",
         "action": "View audit logs",
         "accessByRole": {
-            "Platform Admin": "Full",
+            "Platform Admin": "Limited",
             "Director": "Club-Level",
             "Deputy Director": "Limited",
             "Clerk": "Own Actions",
@@ -549,7 +531,7 @@
         "permissionCode": "AUDIT_VIEW_LOGIN_LOGS",
         "action": "View login logs",
         "accessByRole": {
-            "Platform Admin": "Full",
+            "Platform Admin": "Limited",
             "Director": "Club-Level",
             "Deputy Director": "Limited",
             "Safe Church / AVG Officer": "Safety Relevant"

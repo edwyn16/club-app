@@ -28,7 +28,21 @@ export const requireResourceAccess = (options: ResourceAuthorizationOptions,) =>
                 return;
             }
 
-            // Platform Administrators have unrestricted access.
+            // Exclude denied permission scopes.
+            const validScopes = options.allowedScopes.filter(
+                (scope) => scope !== "UNASSIGNED" && scope !== "No",
+            );
+
+            // Deny access if no valid permission scopes are configured.
+            if (validScopes.length === 0) {
+                res.status(403).json({
+                    status: "error",
+                    message: "Insufficient permissions to access this resource.",
+                });
+                return;
+            }
+
+            // Identify an active Platform Administrator.
             const platformAdmin = await prisma.userPlatformRole.findFirst({
                 where: {
                     userId,
@@ -43,11 +57,7 @@ export const requireResourceAccess = (options: ResourceAuthorizationOptions,) =>
                 select: { id: true },
             });
 
-            if (platformAdmin) {
-                next();
-                return;
-            }
-
+            // Resource authorization requires a valid club context.
             const clubId = options.getClubId(req);
 
             if (!clubId) {
@@ -58,46 +68,68 @@ export const requireResourceAccess = (options: ResourceAuthorizationOptions,) =>
                 return;
             }
 
-            const validScopes = options.allowedScopes.filter(
-                (scope) => scope !== "UNASSIGNED" && scope !== "No",
-            );
+            let hasRequiredPermission = false;
 
-            // Deny access if no valid permission scopes are configured.
-            if (validScopes.length === 0) {
-                res.status(403).json({
-                    status: "error",
-                    message: "Insufficient permissions to access this resource.",
-                });
-                return;
-            }
-
-            // Verify the user's permission within the requested club.
-            const assignment = await prisma.userClubRole.findFirst({
-                where: {
-                    userId,
-                    clubId,
-                    deletedAt: null,
-                    role: {
-                        scope: "CLUB",
-                        isActive: true,
+            if (platformAdmin) {
+                // Verify the Platform Administrator's assigned permission.
+                const platformAssignment = await prisma.userPlatformRole.findFirst({
+                    where: {
+                        userId,
                         deletedAt: null,
-                        rolePermissions: {
-                            some: {
-                                accessScope: {
-                                    in: validScopes,
-                                },
-                                permission: {
-                                    code: options.permission,
-                                    deletedAt: null,
+                        role: {
+                            code: "PLATFORM_ADMIN",
+                            scope: "PLATFORM",
+                            isActive: true,
+                            deletedAt: null,
+                            rolePermissions: {
+                                some: {
+                                    accessScope: {
+                                        in: validScopes,
+                                    },
+                                    permission: {
+                                        code: options.permission,
+                                        deletedAt: null,
+                                    },
                                 },
                             },
                         },
                     },
-                },
-                select: { id: true },
-            });
+                    select: { id: true },
+                });
 
-            if (!assignment) {
+                hasRequiredPermission = Boolean(platformAssignment);
+            } else {
+                // Verify the user's permission within the requested club.
+                const assignment = await prisma.userClubRole.findFirst({
+                    where: {
+                        userId,
+                        clubId,
+                        deletedAt: null,
+                        role: {
+                            scope: "CLUB",
+                            isActive: true,
+                            deletedAt: null,
+                            rolePermissions: {
+                                some: {
+                                    accessScope: {
+                                        in: validScopes,
+                                    },
+                                    permission: {
+                                        code: options.permission,
+                                        deletedAt: null,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                    select: { id: true },
+                });
+
+                hasRequiredPermission = Boolean(assignment);
+            }
+
+            // Deny access before resolving unauthorized resources.
+            if (!hasRequiredPermission) {
                 res.status(403).json({
                     status: "error",
                     message: "Insufficient permissions to access this resource.",
@@ -116,14 +148,15 @@ export const requireResourceAccess = (options: ResourceAuthorizationOptions,) =>
                 return;
             }
 
+            // Enforce resource authorization for all users.
             const authorized = canAccessResource({
                 context: {
                     userId,
                     clubId,
-                    isPlatformAdmin: false,
+                    isPlatformAdmin: Boolean(platformAdmin),
                 },
                 resourceClubId: resource.clubId,
-                hasRequiredPermission: true,
+                hasRequiredPermission,
                 satisfiesResourceScope: resource.satisfiesResourceScope,
             });
 

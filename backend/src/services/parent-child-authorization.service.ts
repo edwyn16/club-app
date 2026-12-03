@@ -8,11 +8,6 @@ export interface ParentChildAccessinput {
 };
 
 export const canParentAccessChild = (input: ParentChildAccessinput,): boolean => {
-    // Platform administrators have unrestricted access.
-    if (input.isPlatformAdmin) {
-        return true;
-    }
-
     // A parent cannot access a child from a different club.
     if (input.userClubId !== input.resourceClubId) {
         return false;

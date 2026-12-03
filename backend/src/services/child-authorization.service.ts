@@ -7,11 +7,6 @@ export interface ChildAccessInput {
 }
 
 export const canChildAccessOwnData = (input: ChildAccessInput,): boolean => {
-    //Platform Administrators have unrestricted access.
-    if (input.isPlatformAdmin) {
-        return true;
-    }
-
     // Child records must belong to the same club as the authenticated user.
     if (input.userClubId !== input.resourceClubId) {
         return false;
